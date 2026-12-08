@@ -418,6 +418,11 @@ a:hover {
   border-color: var(--border-card);
 }
 
+.pill:active,
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
 .pill[aria-pressed='true'] {
   background: var(--bg-card);
   color: var(--ink-primary);
@@ -569,13 +574,15 @@ html:not(.js) .filters {
     transform 200ms ease;
 }
 
+/* As in Juice: card hover or selection turns the arrow rust and nudges it. */
+.card:hover .card-arrow,
 .card.is-selected .card-arrow {
   color: var(--rust);
+  transform: translate(2px, -2px);
 }
 
-.card-arrow:hover {
+.card .card-arrow:hover {
   color: var(--ink-primary);
-  transform: translate(2px, -2px);
 }
 
 .card-desc {
@@ -1082,7 +1089,10 @@ html:not(.js) .filters {
     transform: translateZ(calc(var(--top-z) - var(--i) * var(--gap-z)));
   }
 
-  .card-arrow:hover {
+  .card:hover .card-arrow,
+  .card.is-selected .card-arrow,
+  .pill:active,
+  .btn-primary:active {
     transform: none;
   }
 }
