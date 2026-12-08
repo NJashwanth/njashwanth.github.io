@@ -169,7 +169,13 @@ The desktop app shell, from Juice. Pixel values are at a 16px root; see Scale fo
       card in a grid gets the same layout.
     - **Content:** all of it comes from `src/content.ts`, with no invented metrics. A project with
       no confirmed stack (Chrome New Tab) shows no tag row.
-  - **Experience:** a two-column timeline, 48px gutter.
+  - **Experience:** a two-column timeline, 48px gutter (one column on phones). Each entry: company,
+    role title in rust, then a date line in JetBrains Mono 11px (0.6875rem), `--ink-muted`:
+    "Feb 2025 to Present · 1 yr 11 mos · Auburn Hills, MI".
+    - Dates live in `src/content.ts` as `YYYY-MM`; a role with no `end` is current.
+    - Durations count months inclusively, as LinkedIn does (Mar to Jun is 4 mos), in `src/dates.ts`.
+    - "Present" is computed at build time and recomputed in the browser from today's date.
+    - The line breaks only at a "·", never inside a date range or location.
   - **Open Source:** a 3-column package grid, gap 16. Flutter Folder Lens spans 2 columns.
   - **About:** a 300px portrait beside the copy and fact rows, gap 40, max width 980.
 - **Contact modal:** a 480px dialog with a 2px `--rust` border and Juice's vertical gradient

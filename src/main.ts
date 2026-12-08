@@ -4,6 +4,7 @@
  */
 import './styles/fonts.css';
 import './styles/site.css';
+import { duration, monthOf } from './dates.ts';
 
 type ViewMeta = { marker: string; title: string; status: string };
 
@@ -269,4 +270,10 @@ if (dialog && typeof dialog.showModal === 'function') {
     if (m) setStatus(m.status);
     opener?.focus();
   });
+}
+
+/** A current role's duration was computed at build time; recompute it from today so it never goes stale. */
+const today = monthOf(new Date());
+for (const el of $$('[data-duration-from]')) {
+  el.textContent = duration(el.dataset.durationFrom ?? today, today);
 }
