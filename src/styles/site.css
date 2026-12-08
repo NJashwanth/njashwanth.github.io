@@ -104,6 +104,16 @@ img {
   max-width: 100%;
 }
 
+/* Image wrappers stay out of layout: the <img> inside is sized as if it stood alone. */
+picture {
+  display: contents;
+}
+
+/* <source> has no box of its own; keep it from becoming a grid or flex item. */
+picture > source {
+  display: none;
+}
+
 button {
   font: inherit;
   color: inherit;

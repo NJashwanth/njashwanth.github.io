@@ -38,11 +38,17 @@ const icon = {
   mail: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg>',
 };
 
-const img = {
-  headshot: '/img/headshot.jpg',
-  companion: '/img/companion.jpg',
-  portrait: '/img/portrait.jpg',
-};
+const portraitAlt = 'Illustrated portrait of Jashwanth Neela';
+
+/** WebP at 1x and 2x, with a JPG fallback for browsers without WebP. */
+function picture(name: '96' | '600', attrs: string) {
+  const [one, two, size] = name === '96' ? ['avatar-96', 'avatar-192', 96] : ['about-portrait-600', 'about-portrait-1200', 600];
+  const base = '/assets/img/';
+  return `<picture>
+          <source type="image/webp" srcset="${base}${one}.webp 1x, ${base}${two}.webp 2x">
+          <img src="${base}${one}.jpg" srcset="${base}${one}.jpg 1x, ${base}${two}.jpg 2x" alt="${portraitAlt}" width="${size}" height="${size}" ${attrs}>
+        </picture>`;
+}
 
 /** Registry figures for a package card. */
 function figures(ref: StatsRef, stats: Stats): string[] {
@@ -81,7 +87,7 @@ function sidebar() {
   return `<aside class="sidebar">
     <div class="sidebar-top">
       <div class="identity">
-        <img class="avatar" src="${img.headshot}" alt="" width="40" height="40">
+        ${picture('96', 'class="avatar"')}
         <div class="identity-text">
           <p class="identity-name">${esc(person.name)}</p>
           <p class="identity-handle">${esc(person.handle)}</p>
@@ -95,7 +101,7 @@ function sidebar() {
     </div>
     <div class="companion">
       <div class="companion-frame">
-        <img src="${img.companion}" alt="Illustration: painterly bust of Jashwanth with dark hair, thin rectangular glasses and a short beard, in warm daylight against olive foliage" width="480" height="480">
+        ${picture('600', '')}
       </div>
       <p class="companion-status"><span class="dot" aria-hidden="true"></span><span data-status aria-live="polite">${esc(views[0].status)}</span></p>
       <p class="companion-direction">${esc(person.direction)}</p>
@@ -255,7 +261,7 @@ function openSourceView(stats: Stats) {
 function aboutView() {
   return `<section class="view view-about" id="about" data-view="about" aria-labelledby="h-about">
       <h2 class="view-heading" id="h-about">About</h2>
-      <img class="portrait" src="${img.portrait}" alt="Illustration: painterly portrait of Jashwanth Neela" width="640" height="640" loading="lazy">
+      ${picture('600', 'class="portrait" loading="lazy"')}
       <div class="about-copy">
         ${about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
         <dl class="rows">${about.facts.map(([k, v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>

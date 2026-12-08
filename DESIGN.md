@@ -174,6 +174,15 @@ The desktop app shell, from Juice. Pixel values are at a 16px root; see Scale fo
   - **About:** a 300px portrait beside the copy and fact rows, gap 40, max width 980.
 - **Contact modal:** a 480px dialog with a 2px `--rust` border and Juice's vertical gradient
   (`#151d17` → `rgba(186, 81, 42, 0.22)` → `#151d17`), over an 80% `--bg-page` scrim.
+- **Images** (in `public/assets/img/`), all with the alt text "Illustrated portrait of Jashwanth
+  Neela":
+  - **Sidebar avatar:** `avatar-96.webp`, with `avatar-192.webp` at 2x and a JPG fallback.
+  - **Companion card and About portrait:** the same image, `about-portrait-600.webp` with
+    `about-portrait-1200.webp` at 2x and a JPG fallback.
+  - **Icons:** `favicon.png` (64px), and `apple-touch-icon.png` (180px, made from
+    `avatar-512.jpg`).
+  - **Social image:** `og-image.jpg` (1200×630) for `og:image` and `twitter:image`, with the card
+    type `summary_large_image`.
 - **Shape:** radius 0 on cards and panels, 30px on pills, 25px on chips, round avatar. No
   shadows except under the 3D stack layers.
 - **Mobile (under 900px):** Juice has no mobile layout, so this one is our adaptation.
