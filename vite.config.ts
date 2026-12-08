@@ -58,7 +58,5 @@ export default defineConfig({
     target: 'es2022',
     cssCodeSplit: false,
     assetsInlineLimit: 0,
-    // Only the lazily loaded 3D chunk (three.js) is this large.
-    chunkSizeWarningLimit: 600,
   },
 });
