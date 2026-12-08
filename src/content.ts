@@ -149,38 +149,67 @@ export const stack = [
   { id: 'mobile', label: 'Mobile', badge: 'CROSS', items: ['Flutter', 'Dart', 'Android', 'iOS', 'MVVM', 'State management', 'MQTT', 'Widget testing'] },
 ];
 
-export type Role = { company: string; title: string; summary: string };
+export type Role = {
+  company: string;
+  title: string;
+  /** 'YYYY-MM'. */
+  start: string;
+  /** 'YYYY-MM', or omit for a current role ("Present", computed from today). */
+  end?: string;
+  location: string;
+  /** Optional lead sentence before the summary. */
+  note?: string;
+  summary: string;
+};
 
 /** Newest first. */
 export const roles: Role[] = [
   {
     company: 'Whisker',
     title: 'Senior Software Engineer',
+    start: '2025-02',
+    location: 'Auburn Hills, MI',
+    note: 'Promoted from Software Engineer within the first year.',
     summary: 'Android and iOS apps in Flutter. MVVM architecture, MQTT device communication, observability and CI/CD release workflows.',
   },
   {
     company: 'SafetyIQ',
     title: 'Senior Developer',
+    start: '2024-03',
+    end: '2024-06',
+    location: 'Remote',
     summary: 'Scalable Flutter apps for Android, iOS and the web. Led feature delivery and mentored developers on Dart and state management.',
   },
   {
     company: 'IDEXX',
-    title: 'Software Development Intern',
+    title: 'Software Developer Intern',
+    start: '2023-06',
+    end: '2023-08',
+    location: 'Remote',
     summary: 'Features built from reusable widgets and package integrations, Azure APIs and GraphQL, widget testing and CI.',
   },
   {
     company: 'Gridlex',
     title: 'Software Engineer, Mobile Team Lead',
+    start: '2021-06',
+    end: '2022-12',
+    location: 'Hyderabad',
     summary: 'Joined as a software engineer and led the mobile team. Node.js and Django services for high-traffic apps, Flutter apps and CI/CD.',
   },
   {
-    company: 'Lemon Insurance (LINQ Pay)',
+    company: 'Lemon Insurance / LINQ Pay',
     title: 'Software Engineer',
+    start: '2020-10',
+    end: '2021-06',
+    location: 'Hyderabad',
     summary: 'Cross-platform Android and iOS apps, CI/CD with Jenkins, and services on GCP.',
   },
   {
     company: 'Ballebaaz',
     title: 'Founding Engineer',
+    start: '2018-06',
+    end: '2020-09',
+    location: 'Hyderabad',
     summary: 'First engineer. Led mobile development and Node.js and Spring Boot integrations, and set up CI/CD and test-driven practice.',
   },
 ];

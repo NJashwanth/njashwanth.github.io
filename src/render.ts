@@ -20,6 +20,7 @@ import {
   type StatsRef,
   type ViewId,
 } from './content.ts';
+import { duration, formatMonth, monthOf } from './dates.ts';
 
 export type PubStats = { version?: string; points: number; maxPoints: number; likes: number; downloads30d: number };
 export type VsStats = { version?: string; installs: number; rating: number | null; ratingCount: number };
@@ -224,11 +225,19 @@ function projectsView() {
 function experienceView() {
   const items = roles
     .map(
-      (r) => `<li class="role">
+      (r) => {
+        // A current role's duration is rendered for the build date and refreshed in the browser (main.ts).
+        const end = r.end ?? monthOf(new Date());
+        const endLabel = r.end ? `<time datetime="${r.end}">${formatMonth(r.end)}</time>` : 'Present';
+        const current = r.end ? '' : ` data-duration-from="${r.start}"`;
+        const note = r.note ? `${esc(r.note)} ` : '';
+        return `<li class="role">
           <h3 class="role-company">${esc(r.company)}</h3>
           <p class="role-title">${esc(r.title)}</p>
-          <p class="role-summary">${esc(r.summary)}</p>
-        </li>`,
+          <p class="role-dates"><span><time datetime="${r.start}">${formatMonth(r.start)}</time> to ${endLabel}</span> · <span${current}>${duration(r.start, end)}</span> · <span>${esc(r.location)}</span></p>
+          <p class="role-summary">${note}${esc(r.summary)}</p>
+        </li>`;
+      },
     )
     .join('');
   return `<section class="view view-experience" id="experience" data-view="experience" aria-labelledby="h-experience">

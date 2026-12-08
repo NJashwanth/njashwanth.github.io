@@ -884,10 +884,24 @@ html:not(.js) .filters {
 }
 
 .role-title {
-  margin: 0.25rem 0 0.625rem;
+  margin: 0.25rem 0 0;
   font-size: 0.8438rem;
   line-height: 1.25rem;
   color: var(--rust-timeline-text);
+}
+
+.role-dates {
+  margin: 0.25rem 0 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.01875rem;
+  color: var(--ink-muted);
+}
+
+/* Each part stays whole, so a narrow line breaks only at a separator. */
+.role-dates > span {
+  white-space: nowrap;
 }
 
 .role-summary {
