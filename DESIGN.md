@@ -86,31 +86,68 @@ fill (3.8:1), as the Juice file does.
 
 Two families. No other fonts.
 
-- **Inter** 300 and 400 for all text. 300 is the default; 400 is for names and project titles.
+- **Inter** 300 and 400 for all text. Text under 16px is 400, for readability. 300 is kept only
+  for large titles: the topbar title and the dialog title. (Juice sets most text in 300; this is a
+  deliberate change.)
 - **JetBrains Mono** 400 and 500 for labels, tags, counts, handles, badges and stats.
 - Self-hosted woff2 via Fontsource (`@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`),
   latin subset, both preloaded.
+
+Sizes below are the Juice pixel values. In the stylesheet each is written in rem (px ÷ 16), so it
+scales with the root size (see Scale).
 
 | Role | Spec |
 | --- | --- |
 | Modal title | Inter 300, 22/28, -0.6px |
 | Topbar title | Inter 300, 16/22, -0.4px |
 | Project title | Inter 400, 16/22, -0.4px |
-| About copy | Inter 300, 15/25, `--ink-body` |
-| Item name (role, package) | Inter 300, 15/22 |
-| Body | Inter 300, 14/22 |
-| Description | Inter 300, 13.5/21, `--ink-body` |
-| Nav row, fact row | Inter 300, 13/18 |
+| About copy | Inter 400, 15/25, `--ink-body` |
+| Item name (role, package) | Inter 400, 15/22 |
+| Body | Inter 400, 14/22 |
+| Description | Inter 400, 13.5/21, `--ink-body` |
+| Nav row, fact row, pill | Inter 400, 13/18 |
 | Panel title | Mono 500, 11/14, uppercase, 0.7px |
 | Section marker | Mono 500, 10/14, uppercase, 0.8px, `--rust` |
 | Tag, handle, count | Mono 400, 11/14, 0.3px |
 | Status, badge | Mono 400, 10.5/14 |
 
+## Scale
+
+The site fills the viewport at any size, with type and spacing growing together.
+
+- **Root size:** `html { font-size: clamp(14px, 0.55vw + 8px, 18px); }`. That is 14px up to about
+  1090px wide, 16px at about 1450px, and 18px from about 1820px.
+- **Everything in rem:** font sizes, line heights, letter spacing, paddings, gaps, fixed widths and
+  heights are px ÷ 16. A layout that measures 14px text at a 16px root measures 15.75px at 18px.
+- **Still in px:** borders, radii, shadows, focus rings, small motion offsets and breakpoints. These
+  shouldn't grow with the type.
+- **Phones (under 900px)** fix the root at 16px. The clamp would give 14px there and shrink body
+  text to about 12px.
+- **Shell columns:** the sidebar is `clamp(240px, 16vw, 320px)` and the Projects side column
+  (stack and Inspector) is `clamp(380px, 26vw, 520px)`. The shell has no max width and no outer
+  borders.
+- **Cards fill the height:** the Projects view is exactly the workspace height, in one
+  `minmax(0, 1fr)` row.
+  - The card grid stretches to that height, with rows `minmax(auto, --card-max)`, so the rows share
+    the height evenly.
+  - `--card-max` is 30rem (480px at 16px, 540px at 18px), so cards stop short of absurd heights
+    on very tall screens.
+  - A row is never shorter than its content. If the content is taller than the screen, the
+    workspace scrolls.
+- **Three columns:** above 1920px, the grid uses three project columns once there are five or more
+  projects. With four, it stays two by two.
+- **3D stack:** the stack panel is a size container, and the stage and layers are sized in `cqi`
+  relative to its width. Every value is the Juice pixel value ÷ 368, the panel's width in Juice.
+  - The stage uses `aspect-ratio: 368 / 290` instead of a fixed 290px height.
+  - Layer text grows with the panel, with a floor of 11px for titles and 10px for the rest.
+- **Narrower desktops:** when the workspace is under 960px wide, the side panels move under the
+  cards and the cards go back to content height.
+
 ## Layout
 
-The desktop app shell, from Juice:
+The desktop app shell, from Juice. Pixel values are at a 16px root; see Scale for how they grow.
 
-- **Shell:** grid of a 248px sidebar and a fluid main column, max width 1600px, 100vh. Only the
+- **Shell:** grid of the sidebar and a fluid main column, full viewport width, 100vh. Only the
   workspace area scrolls.
 - **Sidebar** (padding 20px 18px):
   - Identity: 40px round headshot, name, `jneela.dev` handle in mono.
@@ -120,8 +157,8 @@ The desktop app shell, from Juice:
 - **Topbar** (56px, padding 0 28px): section marker and title on the left; filter pills
   (Projects view only) and the Contact button on the right.
 - **Workspace** (padding 24px 28px 32px) shows one view at a time:
-  - **Projects:** a 2-column card grid plus a 410px side column, gap 24. The side column holds the
-    Interactive 3D Tech Stack panel and the System Inspector.
+  - **Projects:** a 2-column card grid plus the side column, gap 24. The side column holds the
+    Interactive 3D Tech Stack panel and the System Inspector. Cards fill the workspace height.
   - **Experience:** a two-column timeline, 48px gutter.
   - **Open Source:** a 3-column package grid, gap 16. Flutter Folder Lens spans 2 columns.
   - **About:** a 300px portrait beside the copy and fact rows, gap 40, max width 980.
@@ -149,9 +186,10 @@ Five layers, in this order:
 
 Plain CSS 3D, no WebGL:
 
-- The stage is `perspective: 900px`.
+- The stage is `perspective: 900px` at Juice's size, written as `244.6cqi` so it scales.
 - The group is `rotateX(54deg) rotateZ(-28deg)` with `preserve-3d`.
-- Layers sit 36px apart in Z. The selected layer lifts 20px in Z and moves 10px in X.
+- Layers sit 36px apart in Z. The selected layer lifts 20px in Z and moves 10px in X. All of these
+  are written in `cqi` (px ÷ 368), so they scale with the panel.
 - The chip row under the stage lists the selected layer's real stack items.
 
 ## Content rules
