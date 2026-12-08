@@ -142,6 +142,16 @@ function projectsView() {
       const tags = p.tags.length
         ? `<ul class="tags" aria-label="Stack">${p.tags.map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>`
         : '';
+      // Type and status from content.ts, plus the project's real links (none if it has none).
+      const cardLinks = p.links.length
+        ? `<p class="card-links">${p.links
+            .map((l) => `<a href="${esc(l.href)}"${external(l.href)} aria-label="${esc(p.name)}: ${esc(l.label)}">${esc(l.label)}</a>`)
+            .join('')}</p>`
+        : '';
+      const footer = `<div class="card-foot">
+              <p class="card-meta"><span>${esc(p.type)}</span><span class="card-status">${esc(p.status)}</span></p>
+              ${cardLinks}
+            </div>`;
       return `<article class="card${i === 0 ? ' is-selected' : ''}" data-project="${p.id}" data-filter-id="${p.filter}">
           <div>
             <div class="card-head">
@@ -150,7 +160,10 @@ function projectsView() {
             </div>
             <p class="card-desc">${esc(p.description)}</p>
           </div>
-          ${tags}
+          <div class="card-bottom">
+            ${footer}
+            ${tags}
+          </div>
         </article>`;
     })
     .join('');

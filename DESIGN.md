@@ -126,14 +126,11 @@ The site fills the viewport at any size, with type and spacing growing together.
 - **Shell columns:** the sidebar is `clamp(240px, 16vw, 320px)` and the Projects side column
   (stack and Inspector) is `clamp(380px, 26vw, 520px)`. The shell has no max width and no outer
   borders.
-- **Cards fill the height:** the Projects view is exactly the workspace height, in one
-  `minmax(0, 1fr)` row.
-  - The card grid stretches to that height, with rows `minmax(auto, --card-max)`, so the rows share
-    the height evenly.
-  - `--card-max` is 30rem (480px at 16px, 540px at 18px), so cards stop short of absurd heights
-    on very tall screens.
-  - A row is never shorter than its content. If the content is taller than the screen, the
-    workspace scrolls.
+- **Cards size to their content.** They never stretch to fill the screen.
+  - Each card has a 14rem minimum height. Cards in the same row share its height, so the grid
+    stays aligned.
+  - The Projects column and the stack/Inspector column both align to the top. If the projects end
+    higher, they just end; nothing stretches to match.
 - **Three columns:** above 1920px, the grid uses three project columns once there are five or more
   projects. With four, it stays two by two.
 - **3D stack:** the stack panel is a size container, and the stage and layers are sized in `cqi`
@@ -141,7 +138,7 @@ The site fills the viewport at any size, with type and spacing growing together.
   - The stage uses `aspect-ratio: 368 / 290` instead of a fixed 290px height.
   - Layer text grows with the panel, with a floor of 11px for titles and 10px for the rest.
 - **Narrower desktops:** when the workspace is under 960px wide, the side panels move under the
-  cards and the cards go back to content height.
+  cards.
 
 ## Layout
 
@@ -158,7 +155,20 @@ The desktop app shell, from Juice. Pixel values are at a 16px root; see Scale fo
   (Projects view only) and the Contact button on the right.
 - **Workspace** (padding 24px 28px 32px) shows one view at a time:
   - **Projects:** a 2-column card grid plus the side column, gap 24. The side column holds the
-    Interactive 3D Tech Stack panel and the System Inspector. Cards fill the workspace height.
+    Interactive 3D Tech Stack panel and the System Inspector.
+  - **Project card:** title and arrow link, then the description. The footer and the tags sit at
+    the bottom of the card.
+    - **Footer** (added; Juice's cards have none): above the tags, behind a hairline rule. It shows:
+      - the type in mono `--ink-muted`: VS Code extension, pub.dev package, Chrome extension or
+        Flutter app;
+      - the status in mono `--rust-role-text`;
+      - the project's real links (Marketplace, pub.dev, Source) in `--rust-link-text`. A project
+        with no links shows none.
+    - **Footer layout:** cards under 26rem wide put the links on their own line. Wider cards put
+      everything on one line with the links on the right. The card is a size container, so every
+      card in a grid gets the same layout.
+    - **Content:** all of it comes from `src/content.ts`, with no invented metrics. A project with
+      no confirmed stack (Chrome New Tab) shows no tag row.
   - **Experience:** a two-column timeline, 48px gutter.
   - **Open Source:** a 3-column package grid, gap 16. Flutter Folder Lens spans 2 columns.
   - **About:** a 300px portrait beside the copy and fact rows, gap 40, max width 980.

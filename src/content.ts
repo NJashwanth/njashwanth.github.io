@@ -56,6 +56,8 @@ export type Project = {
   id: string;
   name: string;
   filter: FilterId;
+  /** What it is, shown in the card footer. */
+  type: string;
   description: string;
   /** Leave empty when the real stack is not confirmed: no tags render. */
   tags: string[];
@@ -72,6 +74,7 @@ export const projects: Project[] = [
     id: 'token-meter',
     name: 'Token Meter',
     filter: 'ai',
+    type: 'VS Code extension',
     description:
       'See what each Anthropic API call costs while you build: a local proxy reads token usage from every response and shows it live in VS Code.',
     tags: ['TypeScript', 'VS Code API', 'Anthropic API'],
@@ -87,6 +90,7 @@ export const projects: Project[] = [
     id: 'genui-mock',
     name: 'genui_mock',
     filter: 'ai',
+    type: 'pub.dev package',
     description:
       'Test AI-generated interfaces with no network or API key: record a GenUI stream once, replay it in widget tests, review re-records as a diff.',
     tags: ['Dart', 'Flutter', 'GenUI', 'Testing'],
@@ -102,6 +106,7 @@ export const projects: Project[] = [
     id: 'chrome-new-tab',
     name: 'Chrome New Tab',
     filter: 'fullstack',
+    type: 'Chrome extension',
     description: 'A custom new tab extension with bookmarks, quick links, weather, tasks and notes. Published on the Chrome Web Store.',
     tags: [],
     status: 'Published',
@@ -114,6 +119,7 @@ export const projects: Project[] = [
     id: 'barcode-cart',
     name: 'Barcode Cart',
     filter: 'systems',
+    type: 'Flutter app',
     description:
       'A billing app for small shops: scan items with the phone camera, check out with GST applied, then print or share a PDF tax invoice. Works offline.',
     tags: ['Flutter', 'Riverpod', 'SQLite', 'PDF printing'],
