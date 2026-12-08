@@ -7,45 +7,31 @@
     <meta name="description" content="%SITE_DESCRIPTION%" />
     <meta name="author" content="%PERSON_NAME%" />
     <link rel="canonical" href="%SITE_URL%/" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#EDE8E0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101712" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="%SITE_URL%/" />
     <meta property="og:site_name" content="%PERSON_NAME%" />
     <meta property="og:title" content="%SITE_TITLE%" />
     <meta property="og:description" content="%SITE_DESCRIPTION%" />
-    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image" content="%SITE_URL%/assets/img/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="%PERSON_NAME%, %PERSON_ROLE%" />
+    <meta property="og:image:alt" content="Illustrated portrait of Jashwanth Neela beside his name and “Full Stack Engineer building toward AI”" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="%SITE_TITLE%" />
     <meta name="twitter:description" content="%SITE_DESCRIPTION%" />
-    <meta name="twitter:image" content="%SITE_URL%/og.png" />
+    <meta name="twitter:image" content="%SITE_URL%/assets/img/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Illustrated portrait of Jashwanth Neela beside his name and “Full Stack Engineer building toward AI”" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/assets/img/favicon.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" sizes="180x180" />
 
     <script>
-      // Before first paint: mark JS as available and apply a saved theme so
-      // there is no flash.
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        try {
-          var t = localStorage.getItem('theme');
-          if (t === 'light' || t === 'dark') d.dataset.theme = t;
-        } catch (e) {}
-        // Desktop with motion: hold the hero name until StringSplit has split it,
-        // and never longer than 1.6s if the runtime is slow or fails.
-        if (matchMedia('(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-          d.classList.add('st-intro');
-          setTimeout(function () { d.classList.remove('st-intro'); }, 1600);
-        }
-      })();
+      // Before first paint: views switch in place only with JS; without it they stack.
+      document.documentElement.classList.add('js');
     </script>
     <script type="application/ld+json">
       {

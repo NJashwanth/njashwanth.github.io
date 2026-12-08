@@ -1,255 +1,272 @@
 /**
- * Behaviour only: the page is complete without this script (render.ts).
+ * Behaviour only. The page is complete without this script (render.ts): every view
+ * is shown in order and Contact opens email. Timings follow DESIGN.md (Motion).
  */
 import './styles/fonts.css';
 import './styles/site.css';
 
-const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = matchMedia('(min-width: 64rem)');
+type ViewMeta = { marker: string; title: string; status: string };
 
-/* ---------- Theme ---------- */
+const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => reducedQuery.matches;
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-const darkOs = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkOs.matches);
-const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-
-function syncThemeUi() {
-  const dark = isDark();
-  themeButton?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  const color = getComputedStyle(root).getPropertyValue('--bg').trim();
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = color));
-  window.dispatchEvent(new Event('themechange'));
+/** Plays a one-shot CSS animation class, removing it when done. */
+function play(el: Element, cls: string) {
+  el.classList.remove(cls);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(cls);
+  el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
 }
-themeButton?.addEventListener('click', () => {
-  root.dataset.theme = isDark() ? 'light' : 'dark';
-  try {
-    localStorage.setItem('theme', root.dataset.theme);
-  } catch {
-    /* storage blocked: the choice lasts for this page view */
-  }
-  syncThemeUi();
-});
-darkOs.addEventListener('change', syncThemeUi);
-syncThemeUi();
 
-/* ---------- Stage: shows the active project's sheet ---------- */
+const metaEl = $('#view-meta');
+const meta = metaEl ? (JSON.parse(metaEl.textContent || '{}') as { views: Record<string, ViewMeta>; contactStatus: string }) : null;
 
-const stage = document.querySelector<HTMLElement>('.stage');
-const items = [...document.querySelectorAll<HTMLElement>('.work__item')];
-const workList = document.querySelector<HTMLElement>('.work__list');
-let current = stage?.dataset.show ?? '';
-items.find((it) => it.dataset.item === current)?.classList.add('is-active');
+/* ---------- Views ---------- */
 
-function show(id: string) {
-  if (!stage || id === current) return;
+const viewEls = new Map($$('[data-view]').map((el) => [el.dataset.view!, el]));
+const navLinks = $$<HTMLAnchorElement>('[data-nav]');
+const workspace = $('[data-workspace]');
+const marker = $('[data-marker]');
+const title = $('[data-title]');
+const statusEl = $('[data-status]');
+const filtersEl = $('[data-filters]');
+const dialog = $<HTMLDialogElement>('[data-contact]');
+
+const fromHash = () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  return viewEls.has(id) ? id : 'projects';
+};
+
+const baseTitle = document.title;
+let current = '';
+let switching: { from: HTMLElement; timer: number } | null = null;
+
+function setStatus(text: string) {
+  if (!statusEl || statusEl.textContent === text) return;
+  statusEl.textContent = text;
+  play(statusEl, 'status-change');
+}
+
+function scrollToTop() {
+  if (workspace) workspace.scrollTop = 0;
+  // Mobile: the document scrolls, under the sticky header.
+  if (getComputedStyle(workspace ?? document.body).overflowY === 'visible') window.scrollTo(0, 0);
+}
+
+function show(id: string, opts: { focus?: boolean; animate?: boolean } = {}) {
+  if (id === current) return;
+  const next = viewEls.get(id);
+  if (!next) return;
+  const prev = viewEls.get(current);
   current = id;
-  stage.dataset.show = id;
-  stage.querySelectorAll<HTMLElement>('[data-layer]').forEach((l) => l.classList.toggle('is-active', l.dataset.layer === id));
-  items.forEach((it) => it.classList.toggle('is-active', it.dataset.item === id));
-  syncVideos();
-}
 
-if (stage && workList) {
-  // The row crossing the middle of the viewport is the active one; pointer and focus win over scroll.
-  let pointerItem: string | null = null;
-  let scrollItem: string | null = null;
-  const pick = () => {
-    const id = pointerItem ?? scrollItem;
-    if (id) show(id);
+  for (const a of navLinks) {
+    if (a.dataset.nav === id) {
+      a.setAttribute('aria-current', 'page');
+      a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else a.removeAttribute('aria-current');
+  }
+  const m = meta?.views[id];
+  if (m) {
+    if (marker) marker.textContent = m.marker;
+    if (title) title.textContent = m.title;
+    if (!dialog?.open) setStatus(m.status);
+    document.title = id === 'projects' ? baseTitle : `${m.marker} | ${baseTitle}`;
+  }
+  if (filtersEl) filtersEl.hidden = id !== 'projects';
+
+  // Finish any switch still in progress.
+  if (switching) {
+    clearTimeout(switching.timer);
+    switching.from.hidden = true;
+    switching.from.classList.remove('is-leaving');
+    switching = null;
+  }
+
+  const enter = () => {
+    for (const el of viewEls.values()) if (el !== next) el.hidden = true;
+    next.hidden = false;
+    scrollToTop();
+    if (opts.animate !== false && !reduced()) play(next, 'is-entering');
+    if (opts.focus) title?.focus({ preventScroll: true });
   };
-  const middle = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) scrollItem = (e.target as HTMLElement).dataset.item!;
-      pick();
-    },
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  items.forEach((it) => {
-    middle.observe(it);
-    it.addEventListener('pointerenter', () => {
-      pointerItem = it.dataset.item!;
-      pick();
+
+  if (prev && opts.animate !== false && !reduced()) {
+    prev.classList.add('is-leaving');
+    switching = {
+      from: prev,
+      timer: window.setTimeout(() => {
+        prev.classList.remove('is-leaving');
+        switching = null;
+        enter();
+      }, 120),
+    };
+  } else enter();
+}
+
+if (viewEls.size) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  show(fromHash(), { animate: false });
+  scrollToTop();
+  addEventListener('load', scrollToTop, { once: true });
+
+  for (const a of navLinks) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      const id = a.dataset.nav!;
+      if (id !== current) history.pushState(null, '', `#${id}`);
+      show(id, { focus: true });
     });
-    it.addEventListener('pointerleave', () => {
-      pointerItem = null;
-      pick();
-    });
-    it.addEventListener('focusin', () => {
-      pointerItem = it.dataset.item!;
-      pick();
-    });
-  });
-  workList.addEventListener('focusout', (e) => {
-    if (!workList.contains(e.relatedTarget as Node)) {
-      pointerItem = null;
-      pick();
+  }
+  addEventListener('popstate', () => show(fromHash()));
+  addEventListener('hashchange', () => show(fromHash()));
+}
+
+/* ---------- Project filters ---------- */
+
+const cards = $$('[data-project]');
+const pills = $$<HTMLButtonElement>('[data-filter]');
+
+for (const pill of pills) {
+  pill.addEventListener('click', () => {
+    const f = pill.dataset.filter!;
+    for (const p of pills) p.setAttribute('aria-pressed', String(p === pill));
+    for (const card of cards) {
+      const match = f === 'all' || card.dataset.filterId === f;
+      if (match && card.hidden) {
+        card.classList.remove('is-leaving');
+        card.hidden = false;
+        if (!reduced()) play(card, 'is-entering');
+      } else if (!match && !card.hidden) {
+        if (reduced()) card.hidden = true;
+        else {
+          card.classList.add('is-leaving');
+          wait(160).then(() => {
+            // Skip if a later click brought it back.
+            if (!card.classList.contains('is-leaving')) return;
+            card.classList.remove('is-leaving');
+            card.hidden = true;
+          });
+        }
+      }
     }
   });
 }
 
-/* ---------- genui_mock: replay the recorded fixture ---------- */
+/* ---------- Card → System Inspector ---------- */
 
-const replayButton = document.querySelector<HTMLButtonElement>('[data-replay]');
-const replayStatus = document.querySelector<HTMLElement>('[data-replay-status]');
-let replayTimers: number[] = [];
+const inspectBodies = $$('[data-inspect]');
+const inspectStatus = $('[data-inspect-status]');
 
-replayButton?.addEventListener('click', () => {
-  replayTimers.forEach(clearTimeout);
-  replayTimers = [];
-  const sheets = document.querySelectorAll<HTMLElement>('[data-replay-target="genui-mock"]');
-  const chunks = [...sheets].map((s) => [...s.querySelectorAll<HTMLElement>('[data-chunk]')]);
-  sheets.forEach((s) => s.classList.add('is-replaying'));
-  chunks.flat().forEach((c) => c.classList.remove('is-in'));
-  if (replayStatus) replayStatus.textContent = 'Replaying 3 recorded chunks…';
+function selectProject(id: string) {
+  for (const card of cards) {
+    const on = card.dataset.project === id;
+    card.classList.toggle('is-selected', on);
+    $('.card-select', card)?.setAttribute('aria-pressed', String(on));
+  }
+  for (const body of inspectBodies) {
+    const on = body.dataset.inspect === id;
+    if (on && body.hidden) {
+      body.hidden = false;
+      if (!reduced()) play(body, 'is-entering');
+      if (inspectStatus) inspectStatus.textContent = body.dataset.status ?? '';
+    } else if (!on) body.hidden = true;
+  }
+}
 
-  // Recorded delays are between chunks; replay them at their original pace.
-  const delays = chunks[0]?.map((c) => Number(c.dataset.delay) || 0) ?? [];
-  const speed = reduced.matches ? 0 : 1;
-  let at = 0;
-  delays.forEach((d, i) => {
-    at += d * speed;
-    replayTimers.push(window.setTimeout(() => chunks.forEach((list) => list[i]?.classList.add('is-in')), at));
+for (const card of cards) {
+  card.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) return;
+    selectProject(card.dataset.project!);
   });
-  replayTimers.push(
-    window.setTimeout(() => {
-      sheets.forEach((s) => s.classList.remove('is-replaying'));
-      if (replayStatus) replayStatus.textContent = 'Rendered “Hello!” from the fixture, no network.';
-    }, at + 250 * speed),
-  );
+}
+
+/* ---------- 3D stack ---------- */
+
+const stackEl = $('[data-stack]');
+const stage = $('[data-stage]');
+const layers = $$<HTMLButtonElement>('[data-layer]');
+const chipRows = $$('[data-chips]');
+const layerLabel = $('[data-layer-label]');
+
+function selectLayer(btn: HTMLButtonElement) {
+  const id = btn.dataset.layer!;
+  for (const l of layers) {
+    const on = l === btn;
+    l.classList.toggle('is-active', on);
+    l.setAttribute('aria-pressed', String(on));
+  }
+  for (const row of chipRows) row.hidden = row.dataset.chips !== id;
+  if (layerLabel) layerLabel.textContent = btn.dataset.label ?? '';
+}
+
+layers.forEach((btn, i) => {
+  btn.addEventListener('click', () => selectLayer(btn));
+  btn.addEventListener('keydown', (e) => {
+    const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: layers.length - 1 }[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    const next = layers[(to + layers.length) % layers.length];
+    next.focus();
+    selectLayer(next);
+  });
 });
 
-/* ---------- broken_glass demo: plays only while seen, never under reduced motion ---------- */
-
-const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-video]')];
-const videoToggle = document.querySelector<HTMLButtonElement>('[data-video-toggle]');
-let userPaused = reduced.matches;
-const seen = new Set<HTMLVideoElement>();
-
-function syncVideos() {
-  for (const v of videos) {
-    const visible = seen.has(v) && (!stage || !stage.contains(v) || current === v.dataset.video);
-    if (visible && !userPaused) {
-      if (v.preload !== 'auto') v.preload = 'auto';
-      v.play().catch(() => {});
-    } else v.pause();
-  }
-  if (videoToggle) {
-    videoToggle.textContent = userPaused ? 'Play Demo' : 'Pause Demo';
-    videoToggle.setAttribute('aria-pressed', String(userPaused));
-  }
-}
-if (videos.length) {
-  const vio = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting) seen.add(v);
-      else seen.delete(v);
-    }
-    syncVideos();
+if (stage && stackEl) {
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || reduced()) return;
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    stackEl.style.setProperty('--rx', `${54 - y * 14}deg`);
+    stackEl.style.setProperty('--rz', `${-28 + x * 18}deg`);
   });
-  videos.forEach((v) => vio.observe(v));
-  videoToggle?.addEventListener('click', () => {
-    userPaused = !userPaused;
-    syncVideos();
+  stage.addEventListener('pointerleave', () => {
+    stackEl.style.removeProperty('--rx');
+    stackEl.style.removeProperty('--rz');
   });
-  syncVideos();
 }
 
-/* ---------- Contact: the field opens a written email ---------- */
+/* ---------- Contact dialog ---------- */
 
-document.querySelector<HTMLFormElement>('[data-mail-form]')?.addEventListener('submit', (e) => {
-  const form = e.currentTarget as HTMLFormElement;
-  const body = (form.elements.namedItem('body') as HTMLInputElement).value.trim();
-  if (!body) return;
-  e.preventDefault();
-  const subject = (form.elements.namedItem('subject') as HTMLInputElement).value;
-  location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-});
+if (dialog && typeof dialog.showModal === 'function') {
+  let opener: HTMLElement | null = null;
+  const dialogTitle = $('#contact-title', dialog);
 
-/* ---------- StringTune: scroll and cursor motion ---------- */
-
-// Loaded after first paint so it never blocks the page; everything it drives has a finished
-// state without it. Native scroll is kept (no smooth-scroll takeover), so anchors, keyboard
-// scrolling and find-in-page behave normally.
-const fine = matchMedia('(pointer: fine)');
-async function startTune() {
-  const { default: StringTune, StringLazy, StringResponsive, StringProgress, StringSplit, StringParallax, StringMagnetic } =
-    await import('@fiddle-digital/string-tune');
-  const tune = StringTune.getInstance();
-  tune.scrollDesktopMode = 'default';
-  tune.scrollMobileMode = 'default';
-
-  // Not motion: lazy pictures and the screen-size events run for everyone. StringProgress only
-  // writes --progress, which moves nothing unless html.st-motion is set, but its per-frame
-  // geometry pass is what tells StringLazy an image has come into view.
-  tune.use(StringLazy);
-  tune.use(StringProgress);
-  tune.use(StringResponsive, {
-    settings: { mobile: { max: 767 }, tablet: { min: 768, max: 1023 }, laptop: { min: 1024, max: 1439 }, desktop: { min: 1440 } },
-  });
-  for (const screen of ['mobile', 'tablet', 'laptop', 'desktop']) {
-    tune.on(`screen:${screen}`, (active: boolean) => {
-      if (active) root.dataset.screen = screen;
-    });
-  }
-
-  const motion = !reduced.matches;
-  if (motion) {
-    // The hero name splits into characters only where the intro plays (desktop, fine pointer).
-    const name = document.querySelector<HTMLElement>('[data-split-intro]');
-    if (name && root.classList.contains('st-intro')) {
-      name.setAttribute('string', 'split');
-      name.setAttribute('string-split', 'char-line[start]');
-    }
-    tune.use(StringSplit);
-    // Heavier effects only with a mouse on a wide screen.
-    if (fine.matches && desktop.matches) {
-      tune.use(StringParallax);
-      tune.use(StringMagnetic);
-    }
-    tune.on('object:progress:hero', (p: number) => dispatchEvent(new CustomEvent('heroprogress', { detail: p })));
-    root.classList.add('st-motion');
-  }
-  tune.start(60);
-  requestAnimationFrame(() => root.classList.remove('st-intro'));
-}
-startTune().catch(() => root.classList.remove('st-intro'));
-
-// Backstop for StringLazy: an instant jump (an anchor link under reduced motion) can land on a
-// picture before the runtime's in-view pass has run. Anything on screen and still unloaded
-// shortly after gets its real source.
-const lazyBackstop = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    const img = e.target as HTMLImageElement;
-    setTimeout(() => {
-      if (img.classList.contains('-loaded') || img.naturalWidth > 1) return lazyBackstop.unobserve(img);
-      img.src = img.getAttribute('string-lazy')!;
-      lazyBackstop.unobserve(img);
-    }, 400);
-  }
-});
-document.querySelectorAll<HTMLImageElement>('img[string-lazy]').forEach((img) => lazyBackstop.observe(img));
-
-/* ---------- The 3D stack: desktop, motion allowed, WebGL, after load ---------- */
-
-function want3d() {
-  if (reduced.matches || !desktop.matches) return false;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (conn?.saveData || new URLSearchParams(location.search).has('static')) return false;
-  const c = document.createElement('canvas');
-  return !!(c.getContext('webgl2') || c.getContext('webgl'));
-}
-const host = document.querySelector<HTMLElement>('[data-stack-3d]');
-if (host) {
-  const start = () => {
-    if (!want3d()) return;
-    import('./stage3d.ts').then((m) => m.mountStack(host)).catch(() => {
-      /* keep the drawing */
-    });
+  const close = async () => {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    dialog.classList.add('is-closing');
+    await wait(160);
+    dialog.classList.remove('is-closing');
+    dialog.close();
   };
-  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
-  if (document.readyState === 'complete') idle(start);
-  else addEventListener('load', () => idle(start), { once: true });
+
+  for (const btn of $$<HTMLAnchorElement>('[data-contact-open]')) {
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      opener = btn;
+      dialog.showModal();
+      dialogTitle?.focus();
+      if (meta) setStatus(meta.contactStatus);
+    });
+  }
+  $('[data-contact-close]', dialog)?.addEventListener('click', close);
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  // A click on the backdrop lands on the dialog element itself; the content fills the inner box.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) close();
+  });
+  dialog.addEventListener('close', () => {
+    const m = meta?.views[current];
+    if (m) setStatus(m.status);
+    opener?.focus();
+  });
 }

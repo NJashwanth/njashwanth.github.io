@@ -1,151 +1,257 @@
 # jneela.dev design spec
 
-The fixed reference for this site. Tokens, the type scale and motion values below are locked:
-change them here first, with approval, never ad hoc in a component.
+The source of truth is the Juice design file (`juice-1.html`). This document records its tokens,
+type and layout so the code can follow them. If this file and the Juice file disagree, the Juice
+file wins. Change values there first, then here.
 
-Direction: tasteskill "The split stage" (seed 1096797707), type "Young Serif / Source Serif 4",
-palette "Ink and Rust" (replacing the dealt "Stone and blueprint").
-
-## Idea
-
-On this page, **the real output of Jashwanth's tools** (a recorded GenUI fixture, a proxy that
-counts tokens, a mock server's route file, a widget shattering) **becomes the sheet laid on a fixed
-stage**. The stage opens on the layered stack he works across (interface, API, services, data,
-model) in 3D, then swaps to each project's own output as its row reaches the middle of the screen.
-
-Live thing: the genui_mock sheet has a **Replay** button that streams the three chunks of the
-README's real fixture at their recorded delays (0, 300, 400 ms) and renders the surface they
-describe. Without JS the fixture and its rendered result are both shown statically.
-
-## Argument (one claim per section)
-
-| Section | Claim | Proof |
-| --- | --- | --- |
-| Hero | Full stack engineer moving into AI, builds products end to end | Name, role line, the stack in 3D, Email/GitHub/LinkedIn |
-| Selected work | He ships tools other engineers install, several of them for AI work | 8 projects, each with its real output on the stage and registry numbers |
-| Also shipped | The rest of the public work, all of it | Ledger of 7 more repos and packages |
-| Experience | Seven roles since 2018, founding engineer to senior engineer | Company, title, dates, two lines each |
-| Stack | Breadth across AI, frontend, backend, cloud, mobile | Grouped lists set in large type |
-| Contact | Easy to reach | One message field that opens email, plus direct links |
-
-Writing/Notes is omitted: no published writing exists yet.
+Positioning: Full Stack Engineer building toward AI. The site is a workspace: a fixed sidebar and
+views that switch in place. It is not a long scrolling page.
 
 ## Colour tokens
 
-Palette: Ink and Rust. These are the only colour values in the stylesheet; everything else is a
-token or a `color-mix()` of tokens. The two `theme-color` meta tags repeat the `--bg` values.
+These are the Juice `:root` variables, used as-is. There is no light mode and no theme toggle.
 
-| Token | Light | Dark | Role |
-| --- | --- | --- | --- |
-| `--bg` | `#EDE8E0` | `#171411` | page ground |
-| `--surface` | `#E3DCD1` | `#221E1A` | work pane, code blocks and cards, Stack band, picture frames |
-| `--line` | `#D3CABD` | `#332D27` | card edges and dividers |
-| `--text` | `#1F1B16` | `#EDE6DA` | body text, headings, links |
-| `--muted` | `#5F5345` | `#A39684` | secondary text, metadata, dates |
-| `--accent` | `#B4532A` | `#E07A45` | primary button, link underlines, focus rings, selection, the 3D request |
-| `--on-accent` | `#FBF6EF` | `#171411` | text on the accent |
-| `--accent-text` | `#9C451F` | `#E8895A` | small accent labels (stack group names) |
-| `--band` | `#B4532A` | `#E07A45` | the Contact and footer band |
-| `--on-band` | `#FBF6EF` | `#171411` | all text, links, field border and focus rings on the band |
-| `--layer-top/left/right` | `#F5F1EB` `#D6CEC2` `#BFB5A7` | `#2E2924` `#221E1A` `#1A1714` | stack faces at rest |
-| `--hi-top/left/right` | `#B4532A` `#8E3F1E` `#7A3519` | `#E07A45` `#B65F33` `#9A4F2A` | stack faces at full accent |
+```css
+:root {
+  --bg-page: #101712;
+  --bg-card: #171f19;
+  --bg-elevated: #1b241d;
+  --ink-primary: #e0e5df;
+  --ink-body: #939b94;
+  --ink-nav: #8b958d;
+  --ink-muted: #7c877e;
+  --rust: #ba512a;
+  --rust-role: #c25b35;
+  --rust-label: #c2633c;
+  --rust-timeline: #bd5630;
+  --rust-link: #c25d37;
+  --rust-chip: #b9532d;
+  --border-card: #29332b;
+  --border-rule: #252e27;
+  --border-timeline: #242d26;
+  --border-pill: #202922;
+  --border-chip: #29322a;
+  --tag-bg: #202921;
+  --tag-text: #8e998f;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+```
 
-The hero stack is a ramp: `--ramp-N-{top,left,right}` mixes each layer face toward its hi colour in
-sRGB by 14% (Interface), 32% (API), 50% (Services), 70% (Data) and 100% (Model). The 3D scene reads
-the SVG's computed fills, so it follows the ramp and the theme without colours of its own.
+| Token | Use | Contrast on `--bg-page` |
+| --- | --- | --- |
+| `--bg-page` | page, sidebar, chip ground | |
+| `--bg-card` | cards, panels, active nav row | |
+| `--bg-elevated` | raised surfaces | |
+| `--ink-primary` | titles, values | 14.2:1 |
+| `--ink-body` | descriptions, paragraphs | 6.4:1 |
+| `--ink-nav` | idle nav rows and pills | 5.9:1 |
+| `--ink-muted` | labels, counts | 4.9:1 |
+| `--rust` | accent: dots, borders, section marker, primary hover fill | 3.7:1 |
+| `--rust-role` | handle, panel hints, badges, package stats | 4.2:1 |
+| `--rust-label` | inspector and fact-row labels | 4.1:1 on card |
+| `--rust-timeline` | role titles in the timeline | 3.9:1 |
+| `--rust-link` | links, contact rows | 4.3:1 |
+| `--rust-chip` | stack chip text | 3.8:1 |
+| `--border-card` | card and panel edges | |
+| `--border-rule` | rules, shell dividers | |
+| `--border-timeline` | timeline separators | |
+| `--border-pill` | idle pill outline | |
+| `--border-chip` | stack chip outline | |
+| `--tag-bg` / `--tag-text` | project tags | 5.1:1 |
 
-Theme: follows the OS; a toggle stores `light`/`dark` in localStorage and sets `html[data-theme]`.
-Dark values are defined under `@media (prefers-color-scheme: dark)` on `:root:not([data-theme="light"])`
-and again on `:root[data-theme="dark"]`.
+### Small rust text (the one change to the Juice colours)
+
+Juice's rust values are under 4.5:1 for small text. For rust text under 16px (labels, handles,
+badges, counts, stats, links, chips, the section marker), each value is lightened in HSL, with hue
+and saturation kept, just far enough to reach 4.5:1 on the background it sits on. The exact Juice
+values stay for dots, borders, focus rings, hover fills and any large text.
+
+| Text token | Value | Replaces | Sits on | Contrast |
+| --- | --- | --- | --- | --- |
+| `--rust-text` | `#d05b2f` | `--rust` `#ba512a` | `--bg-page` (section marker) | 4.53:1 |
+| `--rust-role-text` | `#cc6843` | `--rust-role` `#c25b35` | `--bg-card` (handle, hints, badges, stats, active count) | 4.52:1 |
+| `--rust-label-text` | `#c66c47` | `--rust-label` `#c2633c` | `--bg-card` (inspector and fact labels) | 4.52:1 |
+| `--rust-timeline-text` | `#cc5e35` | `--rust-timeline` `#bd5630` | `--bg-page` (role titles) | 4.53:1 |
+| `--rust-link-text` | `#ca6944` | `--rust-link` `#c25d37` | `--bg-card` (links, contact rows) | 4.51:1 |
+| `--rust-chip-text` | `#cd5d33` | `--rust-chip` `#b9532d` | `--bg-page` (stack chips) | 4.52:1 |
+
+Where a token is used on both grounds, it is set for the lighter one (`--bg-card`), so it also
+passes on `--bg-page`.
+
+Still under 4.5:1, by design: the Contact button's hover state puts `--ink-primary` on a `--rust`
+fill (3.8:1), as the Juice file does.
 
 ## Type
 
-- Display and headings: **Young Serif** 400, tracking -0.02em, leading 0.95.
-- Text: **Source Serif 4** (variable), 400 body, 600 emphasis, leading 1.55.
-- Code inside interface fragments (`[data-ui]`) only: system monospace stack.
-- Self-hosted woff2 (latin subset) via Fontsource; both preloaded.
+Two families. No other fonts.
 
-Five steps, nothing else:
+- **Inter** 300 and 400 for all text. Text under 16px is 400, for readability. 300 is kept only
+  for large titles: the topbar title and the dialog title. (Juice sets most text in 300; this is a
+  deliberate change.)
+- **JetBrains Mono** 400 and 500 for labels, tags, counts, handles, badges and stats.
+- Self-hosted woff2 via Fontsource (`@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`),
+  latin subset, both preloaded.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--step-small` | `clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)` | meta, figures, footer (13–14px) |
-| `--step-body` | `clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem)` | running text, nav, buttons (18–21px) |
-| `--step-lead` | `clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem)` | role line, row names, stack lists (20–26px) |
-| `--step-head` | `clamp(2rem, 1.4rem + 1.6vw, 2.75rem)` | section headings (32–44px) |
-| `--step-display` | `clamp(3rem, 1rem + 7.2vw, 9.5rem)` | the name, hero and footer (one line) |
+Sizes below are the Juice pixel values. In the stylesheet each is written in rem (px ÷ 16), so it
+scales with the root size (see Scale).
 
-## Space and frame
+| Role | Spec |
+| --- | --- |
+| Modal title | Inter 300, 22/28, -0.6px |
+| Topbar title | Inter 300, 16/22, -0.4px |
+| Project title | Inter 400, 16/22, -0.4px |
+| About copy | Inter 400, 15/25, `--ink-body` |
+| Item name (role, package) | Inter 400, 15/22 |
+| Body | Inter 400, 14/22 |
+| Description | Inter 400, 13.5/21, `--ink-body` |
+| Nav row, fact row, pill | Inter 400, 13/18 |
+| Panel title | Mono 500, 11/14, uppercase, 0.7px |
+| Section marker | Mono 500, 10/14, uppercase, 0.8px, `--rust` |
+| Tag, handle, count | Mono 400, 11/14, 0.3px |
+| Status, badge | Mono 400, 10.5/14 |
 
-- 4px base. `--space-1..10`: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128.
-- One centred container: `--container` 97.5rem (1560px), `.wrap` = `min(100% - 2 * --margin, --container)`.
-- Side gutter `--margin`: `clamp(1rem, 4vw, 4rem)` (16px phone, 64px wide), plus safe-area insets.
-- 12-column grid inside the container, column gap `--gap`: `clamp(1rem, 2vw, 2rem)`.
-- Section gap `--section`: `clamp(4.5rem, 3rem + 4vw, 7.5rem)` (72px phone, 120px maximum).
-- Prose measure 62ch, always paired with something in the neighbouring columns.
-- Radius: 0 everywhere. Buttons square, 48px tall. Primary button filled `--accent`; secondary
-  button a 1px `--text` outline on transparent. No shadows, no gradients.
+## Scale
+
+The site fills the viewport at any size, with type and spacing growing together.
+
+- **Root size:** `html { font-size: clamp(14px, 0.55vw + 8px, 18px); }`. That is 14px up to about
+  1090px wide, 16px at about 1450px, and 18px from about 1820px.
+- **Everything in rem:** font sizes, line heights, letter spacing, paddings, gaps, fixed widths and
+  heights are px ÷ 16. A layout that measures 14px text at a 16px root measures 15.75px at 18px.
+- **Still in px:** borders, radii, shadows, focus rings, small motion offsets and breakpoints. These
+  shouldn't grow with the type.
+- **Phones (under 900px)** fix the root at 16px. The clamp would give 14px there and shrink body
+  text to about 12px.
+- **Shell columns:** the sidebar is `clamp(240px, 16vw, 320px)` and the Projects side column
+  (stack and Inspector) is `clamp(380px, 26vw, 520px)`. The shell has no max width and no outer
+  borders.
+- **Cards size to their content.** They never stretch to fill the screen.
+  - Each card has a 14rem minimum height. Cards in the same row share its height, so the grid
+    stays aligned.
+  - The Projects column and the stack/Inspector column both align to the top. If the projects end
+    higher, they just end; nothing stretches to match.
+- **Three columns:** above 1920px, the grid uses three project columns once there are five or more
+  projects. With four, it stays two by two.
+- **3D stack:** the stack panel is a size container, and the stage and layers are sized in `cqi`
+  relative to its width. Every value is the Juice pixel value ÷ 368, the panel's width in Juice.
+  - The stage uses `aspect-ratio: 368 / 290` instead of a fixed 290px height.
+  - Layer text grows with the panel, with a floor of 11px for titles and 10px for the rest.
+- **Narrower desktops:** when the workspace is under 960px wide, the side panels move under the
+  cards.
 
 ## Layout
 
-- **Header:** wordmark left, four links and the theme toggle right; on phones the links wrap to a second row.
-- **Hero (≥1024px):** the stack panel in columns 1-6 (6:5), and one composed block in columns 7-12: the
-  name on two lines sized to its column (`17.5cqi`), the role, the intro at `--step-lead`, the actions.
-  No forced viewport height. Below 1024px the panel (16:9 tablet, 4:3 phone) sits above the block.
-- **Section heads:** title in columns 1-5, the supporting sentence in columns 6-12.
-- **Work (≥1024px):** a sticky pane in columns 1-5 that is exactly as tall as the sheet it shows
-  (capped at the viewport), the list in columns 6-12. Each entry is text plus a meta column
-  (type, registry figures, version). 48px between entries. Below 1024px each sheet sits inline.
-- **Also shipped:** full-width rows on the 12-column grid (name 1-3, description 4-9, figure 10-11, year 12).
-- **Experience:** date 1-2, company and role 3-5, summary 6-12 on one row.
-- **Stack:** five columns on desktop, balanced CSS columns below.
-- **Contact:** prompt and field in columns 1-6, links in 8-12; the name closes at full container width.
+The desktop app shell, from Juice. Pixel values are at a 16px root; see Scale for how they grow.
 
-## 3D concept
+- **Shell:** grid of the sidebar and a fluid main column, full viewport width, 100vh. Only the
+  workspace area scrolls.
+- **Sidebar** (padding 20px 18px):
+  - Identity: 40px round headshot, name, `jneela.dev` handle in mono.
+  - "Dossier" nav: Projects 04, Experience 06, Open Source 05, About 6Y.
+  - Companion card at the bottom: the painterly portrait, a status line, "Full Stack → AI
+    Engineering", and links to GitHub, pub.dev and Email.
+- **Topbar** (56px, padding 0 28px): section marker and title on the left; filter pills
+  (Projects view only) and the Contact button on the right.
+- **Workspace** (padding 24px 28px 32px) shows one view at a time:
+  - **Projects:** a 2-column card grid plus the side column, gap 24. The side column holds the
+    Interactive 3D Tech Stack panel and the System Inspector.
+  - **Project card:** title and arrow link, then the description. The footer and the tags sit at
+    the bottom of the card.
+    - **Footer** (added; Juice's cards have none): above the tags, behind a hairline rule. It shows:
+      - the type in mono `--ink-muted`: VS Code extension, pub.dev package, Chrome extension or
+        Flutter app;
+      - the status in mono `--rust-role-text`;
+      - the project's real links (Marketplace, pub.dev, Source) in `--rust-link-text`. A project
+        with no links shows none.
+    - **Footer layout:** cards under 26rem wide put the links on their own line. Wider cards put
+      everything on one line with the links on the right. The card is a size container, so every
+      card in a grid gets the same layout.
+    - **Content:** all of it comes from `src/content.ts`, with no invented metrics. A project with
+      no confirmed stack (Chrome New Tab) shows no tag row.
+  - **Experience:** a two-column timeline, 48px gutter.
+  - **Open Source:** a 3-column package grid, gap 16. Flutter Folder Lens spans 2 columns.
+  - **About:** a 300px portrait beside the copy and fact rows, gap 40, max width 980.
+- **Contact modal:** a 480px dialog with a 2px `--rust` border and Juice's vertical gradient
+  (`#151d17` → `rgba(186, 81, 42, 0.22)` → `#151d17`), over an 80% `--bg-page` scrim.
+- **Images** (in `public/assets/img/`), all with the alt text "Illustrated portrait of Jashwanth
+  Neela":
+  - **Sidebar avatar:** `avatar-96.webp`, with `avatar-192.webp` at 2x and a JPG fallback.
+  - **Companion card and About portrait:** the same image, `about-portrait-600.webp` with
+    `about-portrait-1200.webp` at 2x and a JPG fallback.
+  - **Icons:** `favicon.png` (64px), and `apple-touch-icon.png` (180px, made from
+    `avatar-512.jpg`).
+  - **Social image:** `og-image.jpg` (1200×630) for `og:image` and `twitter:image`, with the card
+    type `summary_large_image`.
+- **Shape:** radius 0 on cards and panels, 30px on pills, 25px on chips, round avatar. No
+  shadows except under the 3D stack layers.
+- **Mobile (under 900px):** Juice has no mobile layout, so this one is our adaptation.
+  - The sidebar becomes a sticky header with the avatar, name and Contact, and a scrollable row of
+    nav tabs.
+  - Grids collapse to one column. In Projects, the cards come first, then the inspector, then a
+    smaller stack.
+  - The companion card becomes a compact strip at the end of each view.
+  - The contact modal becomes a full-width bottom sheet.
 
-Five flat slabs (Interface, API, Services, Data, Model) under an orthographic camera at an
-isometric angle, drawn in the page's own tones: top faces `--paper`, sides `--surface`, edges
-`--ink` at low opacity. One `--accent` cube (the request) travels down to Model and back up,
-pausing at each layer; the layer it touches tints toward the accent. Pointer over the panel turns
-the stack up to ±8° with damping; scrolling the hero away opens the layers apart. Labels are HTML beside the slabs.
+### 3D stack
 
-- three.js core only, dynamically imported after `load` + idle, only when width ≥1024px, WebGL
-  exists, motion is allowed and Save-Data is off. Otherwise the prerendered SVG drawing stays.
-- Renders only while the panel is on screen and the tab is visible. DPR capped at 2.
-- Re-reads colour tokens when the theme changes.
+Five layers, in this order:
 
-## Motion (locked values)
+1. AI / LLM (ACTIVE)
+2. Frontend (WEB)
+3. Backend (API)
+4. Cloud & Infra (OPS)
+5. Mobile (CROSS)
 
-```css
---ease-out: cubic-bezier(0.22, 1, 0.36, 1);
---ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
---ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
---t-press: 140ms;  --t-hover: 180ms;  --t-ui: 240ms;  --t-stage: 300ms;
---t-reveal: 800ms; --stagger-item: 70ms;
-```
+Plain CSS 3D, no WebGL:
 
-Scroll and cursor motion runs on StringTune (`@fiddle-digital/string-tune` 1.2.7), loaded after first
-paint. Native scroll is kept (`scrollDesktopMode = 'default'`), so anchors and keyboard scrolling are untouched.
+- The stage is `perspective: 900px` at Juice's size, written as `244.6cqi` so it scales.
+- The group is `rotateX(54deg) rotateZ(-28deg)` with `preserve-3d`.
+- Layers sit 36px apart in Z. The selected layer lifts 20px in Z and moves 10px in X. All of these
+  are written in `cqi` (px ÷ 368), so they scale with the panel.
+- The chip row under the stage lists the selected layer's real stack items.
 
-- **StringSplit:** hero name splits into characters that rise out of their lines (80ms + 120ms per
-  line + 24ms per character, 900ms, `--ease-expo`; desktop with a mouse only, held at most 1.6s).
-  Section headings split into words that rise once in view (80ms per word, 900ms).
-- **StringProgress:** project entries and experience rows are scroll-linked: `--progress` runs 0 to 1
-  from the moment an entry's top meets the viewport bottom until it is 22% of the viewport inside;
-  opacity follows it and the entry rises 28px. The hero's progress opens the 3D layers apart (up to 45%).
-  Section intros, ledger rows and stack groups reveal once on `-inview` (700ms opacity, 900ms rise of 20px).
-- **StringParallax:** the SVG stack's layers drift at -0.04 per layer (`parallax[]`, all scroll modes).
-- **StringMagnetic:** the Email Me button (strength 0.25, radius 110) and the contact send button
-  (0.3, 90), on the `translate` property.
-- **StringLazy:** every project picture, with a `<noscript>` fallback and an IntersectionObserver backstop.
-- **StringResponsive:** writes `data-screen` (mobile under 768, tablet to 1023, laptop to 1439, desktop);
-  parallax is neutralised on mobile and tablet, and parallax and magnetic register only with a mouse at 1024px+.
-- Stage swap: sheets crossfade over `--t-stage`, incoming rises 8px. Footer name scales 0.94 to 1 on a
-  CSS scroll timeline.
-- `prefers-reduced-motion: reduce`: StringTune runs only Lazy, Responsive and Progress (which moves nothing
-  without `html.st-motion`); no split, no parallax, no magnetic, no 3D, no autoplay.
-- Developer overlays (StringDevInview, StringDevLayout) need an early-access token and are not used.
+## Content rules
 
-## Copy rules
+- **Projects:** exactly four, in this order: Token Meter, genui_mock, Chrome New Tab, Barcode Cart.
+  - No filler projects.
+  - Filters are All, AI / LLM, Full Stack and Systems. Each one has at least one project.
+  - A card or inspector shows a link only when a real URL exists. Never `#`, never "View project".
+  - Chrome New Tab has no link and no tags until the Web Store URL is supplied.
+- **Experience:** Gridlex is "Software Engineer, Mobile Team Lead". Gold Setu is not listed.
+- **Stats:** package and extension numbers come from the registries at build time.
+- **Writing:** no em dashes. Use curly quotes and `…`.
 
-No em dashes anywhere. Curly quotes and `…`. Numbers from the registries only (build snapshot).
+## Motion
+
+Nothing is tied to page scroll. Only transform, opacity and colour animate.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| ui | 150–200ms ease | hover and press colour on nav, pills, cards, layers, contact rows |
+| settle | 240–320ms `cubic-bezier(0.22, 1, 0.36, 1)` | incoming view, layer lift, modal, mobile sheet |
+| follow | 180ms ease-out | pointer tilt on the stack |
+
+- **View switch:**
+  - The outgoing view fades out over 120ms. The incoming view fades in and rises 6px over 240ms.
+  - The URL hash updates (`#projects`, `#experience`, `#open-source`, `#about`).
+  - Focus moves to the view heading.
+- **Companion status** (`aria-live="polite"`):
+  - Projects: Tinkering with gears
+  - Experience: Coding at desk
+  - Open Source: Shipping packages
+  - About: Reading notes
+  - Contact open: Waving hello
+- **Card select:** the inspector rows cross-fade over 180ms.
+- **Stack tilt:** mouse only, rotateX 54° ± 7°, rotateZ −28° ± 9°.
+- **Contact modal:**
+  - Opening: the scrim fades in over 200ms; the dialog scales from 0.98 to 1 over 240ms.
+  - Focus is trapped in the dialog.
+  - Esc, Close or a scrim click closes it, and focus returns to Contact.
+- **Reduced motion:** no movement or scale, only instant swaps or plain fades. No tilt, no layer
+  lift.
+- **Not used:**
+  - intro animations
+  - scroll-linked motion or a smooth-scroll library
+  - looping ambient motion
+  - WebGL
