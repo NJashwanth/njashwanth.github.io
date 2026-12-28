@@ -42,7 +42,9 @@ last step of each flow, live numbers.
 - One scrolling page, max width 1280px, gutters 20 to 48px, section padding 72 to 120px.
 - Order: header, hero, signal strip, selected work, the lab, open source, experience, stack, contact.
 - Work rows: index, story (type, name, description, tags, links), and a "how it works" flow of
-  three nodes. The flow is the one diagram language on the site.
+  three nodes. The flow is the one diagram language on the site. Only projects with a public link
+  get a full row; the rest sit on one "Also shipped" line under the list.
+- Stack: five layers as chip lists, the AI layer first and in saffron.
 - Breakpoints: 1024px (hero visual moves behind the copy, two-column grids), 720px (nav becomes a
   scrolling row, everything single column), 420px (flows stack vertically).
 

@@ -47,7 +47,7 @@ void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
   if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.18, d);
+  float a = 1.0 - smoothstep(0.18, 0.5, d);
   vec3 grid = vec3(0.37, 0.33, 0.41);
   vec3 lilac = vec3(0.72, 0.64, 0.90);
   vec3 saffron = vec3(0.95, 0.65, 0.25);

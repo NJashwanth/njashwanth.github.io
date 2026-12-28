@@ -593,6 +593,20 @@ a:hover .arrow {
   color: var(--signal);
 }
 
+.work-also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  padding-top: 22px;
+  font-size: 15px;
+}
+
+.work-also strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* ---------- Lab ---------- */
 
 .lab {
@@ -688,7 +702,7 @@ a:hover .arrow {
 
 .ledger a:hover {
   color: var(--body);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--signal) 7%, transparent), transparent 70%);
+  background: color-mix(in srgb, var(--signal) 5%, transparent);
 }
 
 .ledger__name {
@@ -774,7 +788,7 @@ a:hover .arrow {
   list-style: none;
 }
 
-.stack li {
+.stack > li {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -782,16 +796,22 @@ a:hover .arrow {
   border-top: 2px solid var(--line);
 }
 
-.stack li:first-child {
+.stack > li:first-child {
   border-top-color: var(--signal);
 }
 
-.stack li:first-child .kicker {
+.stack > li:first-child .kicker {
   color: var(--signal);
 }
 
-.stack p:not(.kicker) {
-  font-size: 15px;
+.stack > li:first-child .tags li {
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--line));
+  color: var(--ink);
+}
+
+.stack .tags {
+  margin-top: 4px;
+  gap: 6px;
 }
 
 /* ---------- Contact ---------- */
@@ -875,10 +895,10 @@ a:hover .arrow {
 
   .hero__visual {
     position: absolute;
-    right: -12%;
-    top: 8%;
-    width: min(70%, 520px);
-    opacity: 0.5;
+    right: -14%;
+    top: 4%;
+    width: min(66%, 520px);
+    opacity: 0.38;
     pointer-events: none;
   }
 
@@ -912,11 +932,19 @@ a:hover .arrow {
 }
 
 @media (max-width: 720px) {
+  html {
+    scroll-padding-top: 116px;
+  }
+
   .site-header .wrap {
     flex-wrap: wrap;
     gap: 0 16px;
     min-height: 0;
     padding-block: 12px 4px;
+  }
+
+  .site-header nav {
+    width: 100%;
   }
 
   .nav {
@@ -938,7 +966,7 @@ a:hover .arrow {
     top: 0;
     right: -30%;
     width: 90%;
-    opacity: 0.32;
+    opacity: 0.26;
   }
 
   .work {
@@ -1001,6 +1029,21 @@ a:hover .arrow {
 
   .flow__steps li::before {
     flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .work:hover .flow,
+  .lab-card:hover,
+  a:hover .arrow {
+    transform: none;
   }
 }
 
