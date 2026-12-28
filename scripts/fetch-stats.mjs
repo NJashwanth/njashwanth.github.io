@@ -1,13 +1,14 @@
-// Snapshots pub.dev + VS Code Marketplace stats into src/data/stats.json at
-// build time. The page refreshes these live on load; this file is the
-// fallback when the APIs are slow or unreachable. A failed fetch keeps the
-// previous snapshot instead of failing the build.
+// Snapshots pub.dev, VS Code Marketplace and Commit to Curiosity figures into
+// public/data/stats.json on every deploy and on the weekly rebuild. The page
+// reads this file on load and fills the figures; the HTML keeps the last
+// known values for when it can't. A failed fetch keeps the previous snapshot
+// instead of failing the deploy. Node built-ins only, no install needed.
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const PUB_PUBLISHER = 'jneela.dev';
 const VSCODE_PUBLISHER = 'JashwanthNeela';
-const out = fileURLToPath(new URL('../src/data/stats.json', import.meta.url));
+const out = fileURLToPath(new URL('../public/data/stats.json', import.meta.url));
 
 const getJson = async (url, init) => {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
@@ -66,10 +67,22 @@ async function marketplace() {
   return Object.fromEntries(entries);
 }
 
-const previous = JSON.parse(await readFile(out, 'utf8').catch(() => '{"pub":{},"vscode":{}}'));
-const [pub, vscode] = await Promise.allSettled([pubDev(), marketplace()]);
+// Counts the days in the Commit to Curiosity README's project table.
+async function curiosity() {
+  const res = await fetch('https://raw.githubusercontent.com/NJashwanth/commit-to-curiosity/main/README.md', {
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`${res.status} commit-to-curiosity README`);
+  const rows = [...(await res.text()).matchAll(/^\|\s*(\d{3})\s*\|\s*\[([^\]]+)\]/gm)].map((m) => ({ day: Number(m[1]), name: m[2] }));
+  if (!rows.length) throw new Error('no project rows in the README');
+  const latest = rows.reduce((a, b) => (b.day > a.day ? b : a));
+  return { days: latest.day, latest };
+}
 
-for (const [label, r] of [['pub.dev', pub], ['marketplace', vscode]]) {
+const previous = JSON.parse(await readFile(out, 'utf8').catch(() => '{"pub":{},"vscode":{}}'));
+const [pub, vscode, curio] = await Promise.allSettled([pubDev(), marketplace(), curiosity()]);
+
+for (const [label, r] of [['pub.dev', pub], ['marketplace', vscode], ['commit-to-curiosity', curio]]) {
   if (r.status === 'rejected') console.warn(`[stats] ${label} failed, keeping previous snapshot:`, r.reason.message);
 }
 
@@ -77,7 +90,8 @@ const next = {
   fetchedAt: pub.status === 'fulfilled' || vscode.status === 'fulfilled' ? new Date().toISOString() : previous.fetchedAt,
   pub: pub.status === 'fulfilled' ? pub.value : previous.pub,
   vscode: vscode.status === 'fulfilled' ? vscode.value : previous.vscode,
+  curiosity: curio.status === 'fulfilled' ? curio.value : previous.curiosity,
 };
 
 await writeFile(out, JSON.stringify(next, null, 2) + '\n');
-console.log(`[stats] ${Object.keys(next.pub).length} packages, ${Object.keys(next.vscode).length} extensions → src/data/stats.json`);
+console.log(`[stats] ${Object.keys(next.pub).length} packages, ${Object.keys(next.vscode).length} extensions, ${next.curiosity?.days ?? '?'} curiosity days → public/data/stats.json`);
