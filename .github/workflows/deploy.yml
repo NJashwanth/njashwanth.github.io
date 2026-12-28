@@ -1,9 +1,9 @@
-name: Build and deploy to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-  # Weekly rebuild keeps the open-source stats snapshot (and footer year) fresh.
+  # Weekly rebuild keeps the open-source figures and the lab day count fresh.
   schedule:
     - cron: '0 12 * * 1'
   workflow_dispatch:
@@ -26,18 +26,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - run: npm ci
+      # The site is plain static files in public/. This only refreshes
+      # public/data/stats.json (Node built-ins, no install) and adds the
+      # CNAME and a dated sitemap.
+      - run: node scripts/fetch-stats.mjs
 
-      # Fetches live pub.dev / Marketplace stats, typechecks, builds, prerenders.
-      - run: npm run build
+      - name: Add CNAME and sitemap
+        run: |
+          cp CNAME public/CNAME
+          cat > public/sitemap.xml <<XML
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://jneela.dev/</loc><lastmod>$(date -u +%F)</lastmod><priority>1.0</priority></url>
+          </urlset>
+          XML
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: public
 
   deploy:
     needs: build
