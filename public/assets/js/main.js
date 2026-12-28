@@ -43,9 +43,14 @@ if (reduceMotion.matches || !('IntersectionObserver' in window)) {
         io.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+    { rootMargin: '0px 0px -4% 0px', threshold: 0.05 },
   );
-  reveals.forEach((el) => io.observe(el));
+  // Anything already on screen at load (the hero above all) shows right away,
+  // so the first view never waits on a scroll.
+  reveals.forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+    else io.observe(el);
+  });
 }
 
 /* Footer year. */
